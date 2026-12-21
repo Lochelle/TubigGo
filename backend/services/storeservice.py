@@ -1,7 +1,7 @@
-from ..base.store import Store, StoreRequest, StoreWaterTypeRequest, JugTypeRequest
+from ..base.store import Store, StoreRequest, StoreWaterType, JugType, StoreWaterTypeRequest, JugTypeRequest
 from datetime import datetime as DT
 from ..base.common import PH_TZ
-from .databaseservice import store as SC
+from .databaseservice import store as SC, WC, JC
 from pymongo.collection import Collection
 import logging
 from pymongo.errors import PyMongoError
@@ -10,8 +10,10 @@ from bson import ObjectId
 
 logger = logging.getLogger(__name__)
 
-class UserService():
+class StoreService():
     db: Collection = SC
+    water_db: Collection = WC
+    jug_db: Collection = JC
 
     @classmethod
     def create_store(cls, userid: str, payload: StoreRequest):
@@ -24,4 +26,21 @@ class UserService():
             raise
 
     @classmethod
-    def add_product(cls, storeid: str, payload: )
+    def add_product(cls, storeid: str, payload: StoreWaterTypeRequest):
+        try:
+            water_type = StoreWaterType(**payload.model_dump(), store_id=ObjectId(storeid))
+            water_id = cls.water_db.insert_one(water_type.model_dump()).inserted_id
+            return water_id
+        except PyMongoError:
+            logger.exception(f"Something went wrong adding water type product.")
+            raise
+
+    @classmethod
+    def add_product(cls, storeid: str, payload: JugTypeRequest):
+        try:
+            jug_type = JugType(**payload.model_dump(), store_id=ObjectId(storeid))
+            jug_id = cls.water_db.insert_one(jug_type.model_dump()).inserted_id
+            return jug_id
+        except PyMongoError:
+            logger.exception(f"Something went wrong adding jug type product.")
+            raise

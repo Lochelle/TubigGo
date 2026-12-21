@@ -16,13 +16,10 @@ class WaterType(str, Enum):
     ALKALINE = "alkaline"
 
 class StoreWaterTypeRequest(BaseModel):
-    store_id: Optional[PyObjectId] = None
     Water_type: WaterType.MINERAL
     price_per_gal: Decimal = Field(gt=0)
 
 class JugTypeRequest(BaseModel):
-    store_id: Optional[PyObjectId] = None
-    unit: str = "gallon"
     unit_size: int = Field(gt=0)
 
 class StoreWaterType(BaseModel):
