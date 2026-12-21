@@ -36,7 +36,7 @@ class StoreService():
             raise
 
     @classmethod
-    def add_product(cls, storeid: str, payload: JugTypeRequest):
+    def add_jug(cls, storeid: str, payload: JugTypeRequest):
         try:
             jug_type = JugType(**payload.model_dump(), store_id=ObjectId(storeid))
             jug_id = cls.water_db.insert_one(jug_type.model_dump()).inserted_id

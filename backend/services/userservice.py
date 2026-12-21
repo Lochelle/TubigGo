@@ -36,12 +36,42 @@ class UserService():
     @classmethod
     def get_user_by_username_and_pass(cls, loginPayload: LoginRequest):
         try:
-            user = cls.db.find_one({
+            match = {
                 "login.username": loginPayload.username,
                 "login.password": loginPayload.password,
                 "role": loginPayload.role
-            })
-            return convert(user)
+            }
+
+            pipeline = [
+                {
+                    "$match": match
+                },
+                {
+                    "$lookup": {
+                        "from": "store",
+                        "localField": "_id",
+                        "foreignField": "owned_by",
+                        "pipeline": [
+                           { 
+                               "$project": {
+                                    "_id": 1,
+                                    "store_name": 1
+                                }
+                            }
+                        ],
+                        "as": "store"
+                    }
+                },
+                {
+                    "$set": {
+                        "store": {
+                            "$first": "$store"
+                        }
+                    }
+                }
+            ]
+
+            return convert(list(cls.db.aggregate(pipeline=pipeline))[0])
         except PyMongoError:
             logger.exception(f"Something went wrong finding the user {loginPayload.username} with password.")
             raise
@@ -49,8 +79,39 @@ class UserService():
     @classmethod    
     def get_user_by_userid(cls, userid: str):
         try:
-            user = cls.db.find_one({"_id": ObjectId(userid)})
-            return convert(user)
+            match = {
+                "_id": ObjectId(userid)
+            }
+            pipeline = [
+                {
+                    "$match": match
+                },
+                {
+                    "$lookup": {
+                        "from": "store",
+                        "localField": "_id",
+                        "foreignField": "owned_by",
+                        "pipeline": [
+                           { 
+                               "$project": {
+                                    "_id": 1,
+                                    "store_name": 1
+                                }
+                            }
+                        ],
+                        "as": "store"
+                    }
+                },
+                {
+                    "$set": {
+                        "store": {
+                            "$first": "$store"
+                        }
+                    }
+                }
+            ]
+
+            return convert(list(cls.db.aggregate(pipeline=pipeline))[0])
         except PyMongoError:
             logger.exception(f"Something went wrong finding the user {userid}.")
             raise
