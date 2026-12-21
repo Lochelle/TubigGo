@@ -71,9 +71,51 @@ class UserService():
                 }
             ]
 
-            return convert(list(cls.db.aggregate(pipeline=pipeline))[0])
+            result = next(cls.db.aggregate(pipeline=pipeline), None)
+            return convert(result) if result is not None else None
         except PyMongoError:
             logger.exception(f"Something went wrong finding the user {loginPayload.username} with password.")
+            raise
+
+    @classmethod    
+    def get_user_by_username(cls, username: str):
+        try:
+            match = {
+                "login.username": username
+            }
+            pipeline = [
+                {
+                    "$match": match
+                },
+                {
+                    "$lookup": {
+                        "from": "store",
+                        "localField": "_id",
+                        "foreignField": "owned_by",
+                        "pipeline": [
+                           { 
+                               "$project": {
+                                    "_id": 1,
+                                    "store_name": 1
+                                }
+                            }
+                        ],
+                        "as": "store"
+                    }
+                },
+                {
+                    "$set": {
+                        "store": {
+                            "$first": "$store"
+                        }
+                    }
+                }
+            ]
+
+            result = next(cls.db.aggregate(pipeline=pipeline), None)
+            return convert(result) if result is not None else None
+        except PyMongoError:
+            logger.exception(f"Something went wrong finding the user {username}.")
             raise
 
     @classmethod    
@@ -111,7 +153,8 @@ class UserService():
                 }
             ]
 
-            return convert(list(cls.db.aggregate(pipeline=pipeline))[0])
+            result = next(cls.db.aggregate(pipeline=pipeline), None)
+            return convert(result) if result is not None else None
         except PyMongoError:
             logger.exception(f"Something went wrong finding the user {userid}.")
             raise

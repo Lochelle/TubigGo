@@ -1,7 +1,9 @@
 from ..base.store import Store, StoreRequest, StoreWaterType, JugType, StoreWaterTypeRequest, JugTypeRequest
 from datetime import datetime as DT
 from ..base.common import PH_TZ
-from .databaseservice import store as SC, WC, JC
+from .databaseservice import store as SC
+from .databaseservice import water_type as WT
+from .databaseservice import jug_type as JT
 from pymongo.collection import Collection
 import logging
 from pymongo.errors import PyMongoError
@@ -12,8 +14,8 @@ logger = logging.getLogger(__name__)
 
 class StoreService():
     db: Collection = SC
-    water_db: Collection = WC
-    jug_db: Collection = JC
+    water_db: Collection = WT
+    jug_db: Collection = JT
 
     @classmethod
     def create_store(cls, userid: str, payload: StoreRequest):

@@ -9,7 +9,7 @@ from .common import PH_TZ
 
 class Role(str, Enum):
     CUSTOMER = "customer"
-    DRIVER = "station"
+    STATION = "station"
     MOD = "mod"
 
 class UserStatus(str, Enum):
