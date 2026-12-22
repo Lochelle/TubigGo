@@ -5,5 +5,7 @@ from .store import Store
 
 class UserContext(BaseModel):
     userid: str
-    storeid: Optional[str] = None
     role: Role
+
+class StoreContext(BaseModel):
+    storeid: str

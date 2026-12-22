@@ -46,3 +46,11 @@ class StoreService():
         except PyMongoError:
             logger.exception(f"Something went wrong adding jug type product.")
             raise
+    @classmethod
+    def get_store(cls, userid: str):
+        try:
+            store = cls.db.find_one({"owned_by": ObjectId(userid)})
+            return convert(store)
+        except PyMongoError:
+            logger.exception(f"Something went wrong fetching the store for {userid}.")
+            raise

@@ -50,14 +50,8 @@ def login(payload: LoginRequest, response: Response):
                 detail="Username and password doesn't match."
             )
 
-        print(user)
-
-        store = user.get("store")
-        storeid = store.get("_id") if store else None
-             
         xs = jwt.encode({
             "userid": user["_id"],
-            "storeid": storeid,
             "role": user["role"],
             "exp": datetime.now(timezone.utc) + timedelta(days=1)
         }, key=SECRET_KEY, algorithm=ALG)
