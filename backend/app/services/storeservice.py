@@ -28,7 +28,7 @@ class StoreService():
             raise
 
     @classmethod
-    def add_product(cls, storeid: str, payload: StoreWaterTypeRequest):
+    def add_water(cls, storeid: str, payload: StoreWaterTypeRequest):
         try:
             water_type = StoreWaterType(**payload.model_dump(), store_id=ObjectId(storeid))
             water_id = cls.water_db.insert_one(water_type.model_dump()).inserted_id
@@ -40,8 +40,9 @@ class StoreService():
     @classmethod
     def add_jug(cls, storeid: str, payload: JugTypeRequest):
         try:
+            print(storeid)
             jug_type = JugType(**payload.model_dump(), store_id=ObjectId(storeid))
-            jug_id = cls.water_db.insert_one(jug_type.model_dump()).inserted_id
+            jug_id = cls.jug_db.insert_one(jug_type.model_dump()).inserted_id
             return jug_id
         except PyMongoError:
             logger.exception(f"Something went wrong adding jug type product.")
@@ -49,8 +50,60 @@ class StoreService():
     @classmethod
     def get_store(cls, userid: str):
         try:
-            store = cls.db.find_one({"owned_by": ObjectId(userid)})
-            return convert(store)
+
+            match = {
+                "owned_by": ObjectId(userid)
+            }
+            pipeline = [
+                {
+                    "$match": match
+                },
+                {
+                    "$lookup": {
+                        "from": "water_type",
+                        "localField": "_id",
+                        "foreignField": "store_id",
+                        "pipeline": [
+                            {
+                                "$match": {
+                                    "is_active": True
+                                }
+                            }
+                        ],
+                        "as": "waterTypes"
+                    }
+                },
+                {
+                    "$lookup": {
+                        "from": "jug_type",
+                        "localField": "_id",
+                        "foreignField": "store_id",
+                        "pipeline": [
+                            {
+                                "$match": {
+                                    "is_active": True
+                                }
+                            }
+                        ],
+                        "as": "jugTypes"
+                    }
+                },
+                {
+                    "$set": {
+                        "product": {
+                            "waterTypes": "$waterTypes",
+                            "jugTypes": "$jugTypes"
+                        }
+                    }
+                },
+                {
+                    "$unset": [
+                        "waterTypes",
+                        "jugTypes"
+                    ]
+                }
+            ]
+            return convert(next(cls.db.aggregate(pipeline=pipeline), None))
         except PyMongoError:
             logger.exception(f"Something went wrong fetching the store for {userid}.")
             raise

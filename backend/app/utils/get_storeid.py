@@ -13,13 +13,12 @@ logger = logging.getLogger(__name__)
 def get_storeid(uctx: UserContext = Depends(jwt_required)):
     try:
         _store = StoreService.get_store(userid=uctx.userid)
-
         if _store is None:
             raise HTTPException(status_code=404, detail=f"Store has not been created yet.")
         
         storectx = StoreContext(storeid=_store["_id"])
         return storectx
     except PyMongoError:
-        raise HTTPException(status_code=400, detail=f"Something went wrong in the database while getting store id.")
-    except Exception:
-        raise HTTPException(status_code=400, detail=f"Something went wrong while getting store id.")
+        raise HTTPException(status_code=400, detail=f"Something went wrong in the database while getting st ore id.")
+    except Exception as ex:
+        raise HTTPException(status_code=400, detail=f"Something went wrong while getting store id. {ex}")

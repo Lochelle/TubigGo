@@ -16,16 +16,22 @@ class WaterType(str, Enum):
     ALKALINE = "alkaline"
 
 class StoreWaterTypeRequest(BaseModel):
-    Water_type: WaterType.MINERAL
-    price_per_gal: Decimal = Field(gt=0)
+    Water_type: WaterType = WaterType.MINERAL
+    price_per_gal: float = Field(gt=0)
+
+    @field_validator('price_per_gal', mode="after")
+    def round_float(value):
+        if isinstance(value, float):
+            return round(value, 2)
+        return value
 
 class JugTypeRequest(BaseModel):
     unit_size: int = Field(gt=0)
 
 class StoreWaterType(BaseModel):
     store_id: Optional[PyObjectId] = None
-    Water_type: WaterType.MINERAL
-    price_per_gal: Decimal = Field(gt=0)
+    Water_type: WaterType = WaterType.MINERAL
+    price_per_gal: float = Field(gt=0)
     is_active: bool = True
 
 class JugType(BaseModel):

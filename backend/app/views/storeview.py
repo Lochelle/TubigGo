@@ -1,16 +1,18 @@
 from fastapi import APIRouter, HTTPException, Response, Cookie, Depends, Body
 from typing import Optional
-from ..base.store import StoreRequest
-from ..base.usercontext import UserContext
+from ..base.store import StoreRequest, JugTypeRequest, StoreWaterTypeRequest
+from ..base.usercontext import UserContext, StoreContext
 from ..services.storeservice import StoreService
 from pymongo.errors import PyMongoError
 from ..base.settings import settings, SECRET_KEY, ALG
 import jwt
 from datetime import datetime, timezone, timedelta
 from ..utils.jwt_required import jwt_required
+from ..utils.get_storeid import get_storeid
 from ..base.permission import Role_Permissions
 
 router = APIRouter()
+
 @router.post("/register")
 def register(payload: StoreRequest, uctx: UserContext = Depends(jwt_required)):
     try:
@@ -42,3 +44,82 @@ def register(payload: StoreRequest, uctx: UserContext = Depends(jwt_required)):
             status_code=500,
             detail=f"Unexpected error. {ex}"
         )
+
+@router.post("/add/jug")
+def add_jug(payload: JugTypeRequest, uctx: UserContext = Depends(jwt_required), storectx: StoreContext = Depends(get_storeid)):
+    try:
+        if uctx.role not in Role_Permissions.STATION.value:
+            raise HTTPException(
+                status_code=403,
+                detail="You have no permission to access this endpoint."
+            )
+        jug_id = StoreService.add_jug(storeid=storectx.storeid, payload=payload)
+        return {"message": f"Store {storectx.storeid} added jug type {jug_id}."}
+
+    except PyMongoError:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Database error while adding jug type to store {storectx.storeid}."
+            )
+    
+    except HTTPException:
+        raise 
+
+    except Exception as ex:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error. {ex}"
+        )
+
+@router.post("/add/water")
+def add_water(payload: StoreWaterTypeRequest, uctx: UserContext = Depends(jwt_required), storectx: StoreContext = Depends(get_storeid)):
+    try:
+        if uctx.role not in Role_Permissions.STATION.value:
+            raise HTTPException(
+                status_code=403,
+                detail="You have no permission to access this endpoint."
+            )
+        water_id = StoreService.add_water(storeid=storectx.storeid, payload=payload)
+        return {"message": f"Store {storectx.storeid} added water type {water_id}."}
+
+    except PyMongoError:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Database error while adding jug type to store {storectx.storeid}."
+            )
+    
+    except HTTPException:
+        raise 
+
+    except Exception as ex:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error. {ex}"
+        )
+
+@router.get("/my")
+def get_my_store(uctx: UserContext = Depends(jwt_required), storectx: StoreContext = Depends(get_storeid)):
+    try:
+        if uctx.role not in Role_Permissions.STATION.value:
+            raise HTTPException(
+                status_code=403,
+                detail="You have no permission to access this endpoint."
+            )
+        store = StoreService.get_store(uctx.userid)
+        return store
+
+    except PyMongoError:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Database error while adding jug type to store {storectx.storeid}."
+        )
+    
+    except HTTPException:
+        raise 
+
+    except Exception as ex:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error. {ex}"
+        )
+    
