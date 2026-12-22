@@ -67,7 +67,7 @@ def login(payload: LoginRequest, response: Response):
         expires=datetime.now(timezone.utc) + timedelta(days=1),
         )
 
-        return {"message": "Login successful", "user": {"userid": user["_id"], "role": user["role"], "store":storeid}}
+        return {"message": "Login successful", "user": {"userid": user["_id"], "role": user["role"]}}
 
     except PyMongoError:
         raise HTTPException(

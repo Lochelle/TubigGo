@@ -19,6 +19,12 @@ def register(payload: StoreRequest, uctx: UserContext = Depends(jwt_required)):
                 status_code=403,
                 detail="You have no permission to access this endpoint."
             )
+        store = StoreService.get_store(userid=uctx.userid)
+        if store:
+            raise HTTPException(
+                status_code=400,
+                detail=f"User {uctx.userid} already have a store."
+            )
         storeid = StoreService.create_store(userid=uctx.userid, payload=payload)
         return {"message": f"User {storeid} has been created."}
     
