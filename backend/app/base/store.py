@@ -37,7 +37,6 @@ class JugType(BaseModel):
 class StoreRequest(BaseModel):
     store_name: str = Field(..., min_length=3)
     store_description: Optional[str] = None
-    owned_by: Optional[PyObjectId] = None
 
 class Store(BaseModel):
     store_name: str = Field(..., min_length=3)
