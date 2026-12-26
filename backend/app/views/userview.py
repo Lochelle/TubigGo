@@ -21,7 +21,7 @@ def register(payload: CreateUserRequest):
                 status_code=400,
                 detail="Username already exist."
             )
-
+        # ADD A HASH PASSWORD UTIL
         userid = UserService.create_user(payload=payload)
         return {"message": f"User {userid} has been created."}
 
