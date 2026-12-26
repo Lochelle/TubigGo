@@ -16,6 +16,8 @@ jobs:
       DEV_MONGO_URI: ${{  secrets.DEV_MONGO_URI }}
       DB_NAME: ${{  secrets.DB_NAME }}
       DEBUG: ${{  secrets.DEBUG }}
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+      ALG: ${{  secrets.ALG   }}
 
     steps:
       - name: Checkout repo
