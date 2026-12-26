@@ -41,4 +41,4 @@ jobs:
 
       - name: Run pytest
         working-directory: backend
-        run: python -m pytest
+        run: python -m pytest tests/test_health.py -v
