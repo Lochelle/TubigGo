@@ -40,6 +40,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         },
     )
 
+@app.get("/health")
+async def health():
+    return {"mesasge": "ok"}
+
 
 app.include_router(userRouter, prefix="/auth", tags=["Auth"])
 app.include_router(storeRouter, prefix="/store", tags=["Store"])
