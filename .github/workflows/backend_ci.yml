@@ -1,15 +1,19 @@
-
 name: FastAPI CI
 
-on: 
+on:
   push:
-      branches: [main]
-
-
+    branches: [main]
 
 jobs:
-  test:
+  backend_test:
     runs-on: ubuntu-latest
+
+    env:
+      DOMAIN: ""
+      LOCAL_HOST: ""
+      DEV_MONGO_URI: ${{  secrets.DEV_MONGO_URI }}
+      DB_NAME: ${{  secrets.DB_NAME }}
+      DEBUG: ${{  secrets.DEBUG }}
 
     steps:
       - name: Checkout repo
