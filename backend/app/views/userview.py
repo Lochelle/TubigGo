@@ -4,7 +4,7 @@ from ..base.user import CreateUserRequest, LoginRequest
 from ..base.usercontext import UserContext
 from ..services.userservice import UserService
 from pymongo.errors import PyMongoError
-from ..base.settings import settings, SECRET_KEY, ALG
+from ..base.settings import settings
 import jwt
 from datetime import datetime, timezone, timedelta
 from ..utils.jwt_required import jwt_required
@@ -54,7 +54,7 @@ def login(payload: LoginRequest, response: Response):
             "userid": user["_id"],
             "role": user["role"],
             "exp": datetime.now(timezone.utc) + timedelta(days=1)
-        }, key=SECRET_KEY, algorithm=ALG)
+        }, key=settings.SECRET_KEY, algorithm=settings.ALG)
 
         response.set_cookie(
         key='xs',

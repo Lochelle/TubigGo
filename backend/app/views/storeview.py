@@ -1,12 +1,8 @@
 from fastapi import APIRouter, HTTPException, Response, Cookie, Depends, Body
-from typing import Optional
 from ..base.store import StoreRequest, JugTypeRequest, StoreWaterTypeRequest
 from ..base.usercontext import UserContext, StoreContext
 from ..services.storeservice import StoreService
 from pymongo.errors import PyMongoError
-from ..base.settings import settings, SECRET_KEY, ALG
-import jwt
-from datetime import datetime, timezone, timedelta
 from ..utils.jwt_required import jwt_required
 from ..utils.get_storeid import get_storeid
 from ..base.permission import Role_Permissions
