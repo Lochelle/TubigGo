@@ -2,6 +2,7 @@ from typing import Any
 from bson import ObjectId
 from pydantic_core import core_schema
 
+
 class PyObjectId(str):
     @classmethod
     def __get_pydantic_core_schema__(
@@ -25,5 +26,4 @@ class PyObjectId(str):
     def validate(cls, value) -> ObjectId:
         if not ObjectId.is_valid(value):
             raise ValueError("Invalid ObjectId")
-
         return ObjectId(value)

@@ -3,28 +3,31 @@ from enum import Enum
 from typing import Optional
 from datetime import datetime as DT
 from datetime import time as T
-import pytz
-from pytz import UTC
 from .common import PH_TZ
+
 
 class Role(str, Enum):
     CUSTOMER = "customer"
     STATION = "station"
     MOD = "mod"
 
+
 class UserStatus(str, Enum):
     ACTIVE = "active"
     INACTIVE = "inactive"
     SUSPENDED = "suspended"
 
+
 class Login(BaseModel):
     username: str = Field(min_length=3)
     password: str = Field(min_length=8)
+
 
 class LoginRequest(BaseModel):
     username: str = Field(min_length=3)
     password: str = Field(min_length=8)
     role: Role
+
 
 class UserInfo(BaseModel):
     first_name: str = Field(..., min_length=1)
@@ -48,7 +51,6 @@ class UserInfo(BaseModel):
             else:
                 value = value.astimezone(PH_TZ)
             return DT.combine(value.date(), T.min, value.tzinfo)
-        
         raise ValueError(f"Invalid datetime: {value}")
 
 
@@ -57,12 +59,13 @@ class CreateUserRequest(BaseModel):
     userInfo: UserInfo
     role: Role = Role.MOD
 
+
 class User(BaseModel):
     login: Login
     userInfo: UserInfo
     role: Role
     status: UserStatus = UserStatus.ACTIVE
-    createdAt: DT   
+    createdAt: DT
     updatedAt: DT
 
     @field_validator("createdAt", "updatedAt", mode="before")

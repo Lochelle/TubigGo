@@ -2,6 +2,7 @@ from bson import ObjectId
 from datetime import datetime
 from ..base.common import TimeRange
 
+
 def convert(value):
     if isinstance(value, ObjectId):
         return str(value)

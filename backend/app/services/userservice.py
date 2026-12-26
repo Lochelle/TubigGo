@@ -8,7 +8,9 @@ from pymongo.errors import PyMongoError
 from ..utils.mongo_serializer import convert
 from bson import ObjectId
 
+
 logger = logging.getLogger(__name__)
+
 
 class UserService():
     db: Collection = UC
@@ -23,14 +25,16 @@ class UserService():
                 userInfo=payload.userInfo,
                 role=payload.role,
                 createdAt=now,
-                updatedAt=now   
+                updatedAt=now
             )
 
             book_id = cls.db.insert_one(customer.model_dump()).inserted_id
             return book_id
-        
+
         except PyMongoError:
-            logger.exception(f"Something went wrong creating a user.")
+            logger.exception(
+                "Something went wrong creating a user."
+                )
             raise
 
     @classmethod
@@ -57,7 +61,7 @@ class UserService():
             #             "localField": "_id",
             #             "foreignField": "owned_by",
             #             "pipeline": [
-            #                { 
+            #                {
             #                    "$project": {
             #                         "_id": 1,
             #                         "store_name": 1
@@ -80,10 +84,13 @@ class UserService():
             # return convert(result) if result is not None else None
             return convert(user)
         except PyMongoError:
-            logger.exception(f"Something went wrong finding the user {loginPayload.username} with password.")
+            logger.exception(
+                "Something went wrong finding the user "
+                f"{loginPayload.username} with password."
+            )
             raise
 
-    @classmethod    
+    @classmethod
     def get_user_by_username(cls, username: str):
         try:
             user = cls.db.find_one({"login.username": username})
@@ -100,7 +107,7 @@ class UserService():
             #             "localField": "_id",
             #             "foreignField": "owned_by",
             #             "pipeline": [
-            #                { 
+            #                {
             #                    "$project": {
             #                         "_id": 1,
             #                         "store_name": 1
@@ -123,10 +130,12 @@ class UserService():
             # return convert(result) if result is not None else None
             return user
         except PyMongoError:
-            logger.exception(f"Something went wrong finding the user {username}.")
+            logger.exception(
+                f"Something went wrong finding the user {username}."
+                )
             raise
 
-    @classmethod    
+    @classmethod
     def get_user_by_userid(cls, userid: str):
         try:
             user = cls.db.find_one({"_id": ObjectId(userid)})
@@ -143,7 +152,7 @@ class UserService():
             #             "localField": "_id",
             #             "foreignField": "owned_by",
             #             "pipeline": [
-            #                { 
+            #                {
             #                    "$project": {
             #                         "_id": 1,
             #                         "store_name": 1
@@ -166,5 +175,7 @@ class UserService():
             # return convert(result) if result is not None else None
             return convert(user)
         except PyMongoError:
-            logger.exception(f"Something went wrong finding the user {userid}.")
+            logger.exception(
+                f"Something went wrong finding the user {userid}."
+                )
             raise

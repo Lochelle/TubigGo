@@ -1,15 +1,16 @@
-from fastapi import APIRouter, HTTPException, Response, Cookie, Depends, Body
-from typing import Optional
+from fastapi import APIRouter, HTTPException, Response, Depends
 from ..base.user import CreateUserRequest, LoginRequest
 from ..base.usercontext import UserContext
 from ..services.userservice import UserService
 from pymongo.errors import PyMongoError
-from ..base.settings import settings, SECRET_KEY, ALG
+from ..base.settings import settings
 import jwt
 from datetime import datetime, timezone, timedelta
 from ..utils.jwt_required import jwt_required
 
+
 router = APIRouter()
+
 
 @router.post("/register")
 def register(payload: CreateUserRequest):
@@ -20,10 +21,10 @@ def register(payload: CreateUserRequest):
                 status_code=400,
                 detail="Username already exist."
             )
-
+        # ADD A HASH PASSWORD UTIL
         userid = UserService.create_user(payload=payload)
         return {"message": f"User {userid} has been created."}
-    
+
     except PyMongoError:
         raise HTTPException(
             status_code=500,
@@ -31,7 +32,7 @@ def register(payload: CreateUserRequest):
         )
 
     except HTTPException:
-        raise 
+        raise
 
     except Exception as ex:
         raise HTTPException(
@@ -54,20 +55,26 @@ def login(payload: LoginRequest, response: Response):
             "userid": user["_id"],
             "role": user["role"],
             "exp": datetime.now(timezone.utc) + timedelta(days=1)
-        }, key=SECRET_KEY, algorithm=ALG)
+        }, key=settings.SECRET_KEY, algorithm=settings.ALG)
 
         response.set_cookie(
-        key='xs',
-        value=xs,  
-        httponly=not settings.DEBUG,
-        secure=not settings.DEBUG,
-        domain="" if settings.DEBUG else settings.DOMAIN,
-        samesite="Lax" if settings.DEBUG else "None",
-        max_age=60 * 60 * 24,  # 1 day
-        expires=datetime.now(timezone.utc) + timedelta(days=1),
+            key='xs',
+            value=xs,
+            httponly=not settings.DEBUG,
+            secure=not settings.DEBUG,
+            domain="" if settings.DEBUG else settings.DOMAIN,
+            samesite="Lax" if settings.DEBUG else "None",
+            max_age=60 * 60 * 24,  # 1 day
+            expires=datetime.now(timezone.utc) + timedelta(days=1),
         )
 
-        return {"message": "Login successful", "user": {"userid": user["_id"], "role": user["role"]}}
+        return {
+            "message": "Login successful",
+            "user": {
+                "userid": user["_id"],
+                "role": user["role"]
+            }
+        }
 
     except PyMongoError:
         raise HTTPException(
@@ -84,14 +91,15 @@ def login(payload: LoginRequest, response: Response):
             detail=f"Unexpected error. {ex}"
         )
 
+
 @router.get("/authuser")
-def authUser(uctx:UserContext = Depends(jwt_required)):
+def authUser(uctx: UserContext = Depends(jwt_required)):
     try:
         user = UserService.get_user_by_userid(userid=uctx.userid)
         if user is None:
             raise HTTPException(
                 status_code=400,
-                detail=f"Cannot find user."
+                detail="Cannot find user."
             )
         return uctx
     except PyMongoError:
@@ -106,7 +114,7 @@ def authUser(uctx:UserContext = Depends(jwt_required)):
 
 
 @router.get("/logout")
-def logout(response: Response, uctx: UserContext=Depends(jwt_required)):
+def logout(response: Response, uctx: UserContext = Depends(jwt_required)):
     response.set_cookie(
         key='xs',
         value="",
