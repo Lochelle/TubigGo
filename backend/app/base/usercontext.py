@@ -1,11 +1,11 @@
-from pydantic import BaseModel, field_validator, Field
-from .user import User, Role
-from typing import Optional
-from .store import Store
+from pydantic import BaseModel
+from .user import Role
+
 
 class UserContext(BaseModel):
     userid: str
     role: Role
+
 
 class StoreContext(BaseModel):
     storeid: str

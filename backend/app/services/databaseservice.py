@@ -1,6 +1,4 @@
 from pymongo import MongoClient
-from dotenv import load_dotenv
-import os
 from ..base.settings import settings
 
 
@@ -12,4 +10,4 @@ db = cluster[DB]
 user = db['user']
 store = db['store']
 water_type = db["water_type"]
-jug_type =db["jug_type"]
+jug_type = db["jug_type"]
