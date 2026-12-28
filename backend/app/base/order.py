@@ -8,6 +8,7 @@ from typing import Optional, List
 from datetime import datetime as DT
 from .common import PH_TZ
 from ..utils.pydantic_objectid import PyObjectId
+from .price import Price
 
 
 class OrderStatus(str, Enum):
@@ -40,6 +41,7 @@ class Order(BaseModel):
     has_empty_jugs: bool = True
     status: OrderStatus = OrderStatus.PENDING
     owned_by: Optional[PyObjectId] = None
+    price: Price
     createdAt: DT
 
     @field_validator("createdAt", mode="before")
