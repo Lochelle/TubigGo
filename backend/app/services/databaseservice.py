@@ -1,6 +1,6 @@
 from pymongo import MongoClient
 from ..base.settings import settings
-from redis import Redis
+from upstash_redis import Redis
 
 
 DEV_MONGO_URI = settings.DEV_MONGO_URI
@@ -16,7 +16,7 @@ order = db["order"]
 
 
 # redis
-rds = Redis.from_url(
-    f"rediss://default:{settings.UPSTASH_REDIS_REST_TOKEN}"
-    f"@{settings.UPSTASH_REDIS_REST_URL_TCP}"
+rds = Redis(
+    url=settings.UPSTASH_REDIS_REST_URL,
+    token=settings.UPSTASH_REDIS_REST_TOKEN
 )
