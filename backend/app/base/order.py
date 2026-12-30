@@ -23,16 +23,19 @@ class OrderStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class OrderItem(BaseModel):
+class BaseOrderItem(BaseModel):
     water_type_id: PyObjectId
     jug_type_id: PyObjectId
     quantity: int = Field(gt=0)
 
 
+class OrderItem(BaseOrderItem):
+    pass
+
+
 class OrderRequest(BaseModel):
     store_id: PyObjectId
     items: List[OrderItem] = Field(default_factory=list, min_length=1)
-    has_empty_jugs: bool = True
 
 
 class Order(BaseModel):
