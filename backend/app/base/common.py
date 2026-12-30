@@ -3,6 +3,7 @@ from datetime import datetime as DT
 
 
 PH_TZ = pytz.timezone("Asia/Manila")
+VAT = 0.12
 
 
 class TimeRange():

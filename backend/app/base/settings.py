@@ -15,5 +15,8 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     ALG: str
 
+    UPSTASH_REDIS_REST_URL_TCP: str
+    UPSTASH_REDIS_REST_TOKEN: str
+
 
 settings = Settings()

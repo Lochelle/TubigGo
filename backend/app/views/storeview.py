@@ -155,3 +155,28 @@ def get_my_store(
             status_code=500,
             detail=f"Unexpected error. {ex}"
         )
+
+
+@router.get("/get-stores")
+def get_stores(
+    uctx: UserContext = Depends(jwt_required)
+):
+    try:
+        stores = StoreService.get_stores()
+        return stores
+
+    except PyMongoError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while "
+            "fetching all stores."
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception as ex:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error. {ex}"
+        )

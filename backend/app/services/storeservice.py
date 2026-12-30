@@ -132,3 +132,59 @@ class StoreService():
                 f"Something went wrong fetching the store for {userid}."
                 )
             raise
+
+    @classmethod
+    def get_stores(cls):
+        try:
+            pipeline = [
+                {
+                    "$lookup": {
+                        "from": "water_type",
+                        "localField": "_id",
+                        "foreignField": "store_id",
+                        "pipeline": [
+                            {
+                                "$match": {
+                                    "is_active": True
+                                }
+                            }
+                        ],
+                        "as": "waterTypes"
+                    }
+                },
+                {
+                    "$lookup": {
+                        "from": "jug_type",
+                        "localField": "_id",
+                        "foreignField": "store_id",
+                        "pipeline": [
+                            {
+                                "$match": {
+                                    "is_active": True
+                                }
+                            }
+                        ],
+                        "as": "jugTypes"
+                    }
+                },
+                {
+                    "$set": {
+                        "product": {
+                            "waterTypes": "$waterTypes",
+                            "jugTypes": "$jugTypes"
+                        }
+                    }
+                },
+                {
+                    "$unset": [
+                        "waterTypes",
+                        "jugTypes"
+                    ]
+                }
+            ]
+            return convert(list(cls.db.aggregate(pipeline=pipeline)))
+        except PyMongoError:
+            logger.exception(
+                "Something went wrong fetching all stores."
+                )
+            raise
