@@ -9,6 +9,8 @@ from fastapi.responses import JSONResponse
 from app.views.userview import router as userRouter
 from app.views.storeview import router as storeRouter
 from app.views.orderview import router as orderRouter
+from app.views.cartview import router as cartRouter
+
 
 app = FastAPI()
 load_dotenv()
@@ -49,6 +51,7 @@ async def health():
 app.include_router(userRouter, prefix="/auth", tags=["Auth"])
 app.include_router(storeRouter, prefix="/store", tags=["Store"])
 app.include_router(orderRouter, prefix="/order", tags=["Order"])
+app.include_router(cartRouter, prefix="/cart", tags=["Cart"])
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
