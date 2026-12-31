@@ -11,7 +11,7 @@ from ..base.permission import Role_Permissions
 router = APIRouter()
 
 
-@router.post("/{storeid}/create")
+@router.post("/")
 def create_order(
     payload: OrderRequest,
     storeid: str,
@@ -79,7 +79,7 @@ def get_store_orders(
     storectx: StoreContext = Depends(get_storeid)
 ):
     try:
-        if uctx.role not in Role_Permissions.CUSTOMER.value:
+        if uctx.role not in Role_Permissions.STATION.value:
             raise HTTPException(
                 status_code=403,
                 detail="You have no permission to access this endpoint."
@@ -104,7 +104,7 @@ def get_store_orders(
         )
 
 
-@router.get("/{orderid}")
+@router.get("/id/{orderid}")
 def get_order(orderid: str, uctx: UserContext = Depends(jwt_required)):
     try:
         order = OrderService.get_order(orderid=orderid)

@@ -50,7 +50,7 @@ async def health():
 
 app.include_router(userRouter, prefix="/auth", tags=["Auth"])
 app.include_router(storeRouter, prefix="/store", tags=["Store"])
-app.include_router(orderRouter, prefix="/order", tags=["Order"])
+app.include_router(orderRouter, prefix="/orders", tags=["Order"])
 app.include_router(cartRouter, prefix="/cart", tags=["Cart"])
 
 if __name__ == "__main__":
