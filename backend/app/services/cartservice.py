@@ -9,6 +9,7 @@ from ..utils.generate_hash_key import generate_key
 from redis.exceptions import RedisError
 from ..base.order import OrderRequest
 import json
+from ..base.common import CART_TTL
 
 
 logger = logging.getLogger(__name__)
@@ -27,7 +28,7 @@ class CartService():
             rds.set(
                 key=key,
                 value=json.dumps(convert(cart.model_dump())),
-                ex=300
+                ex=CART_TTL
             )
             return key
 
